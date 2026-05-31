@@ -1,0 +1,8 @@
+{
+  "workspace": ["./packages/db"],
+  "tasks": {
+    "check": "deno fmt --check && deno lint && deno check",
+    "publish:dry": "deno publish --dry-run"
+  },
+  "fmt": { "exclude": ["**/*.md"] }
+}

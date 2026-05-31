@@ -1,0 +1,23 @@
+name: Publish to JSR
+
+on:
+  push:
+    tags:
+      - "*-v*" # e.g. db-v0.1.0
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC — JSR publishing needs no token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck + lint
+        run: deno task check
+      - name: Publish
+        run: deno publish

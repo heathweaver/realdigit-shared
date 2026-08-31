@@ -9,13 +9,15 @@ and published independently.
 | Package | JSR | Purpose |
 |---------|-----|---------|
 | [`packages/db`](./packages/db) | `@realdigit/db` | Postgres migration runner + connection helper |
+| [`packages/test-reporting`](./packages/test-reporting) | `@realdigit/test-reporting` | Architecture-audit sidecars + HTML / `data/status.json` reports |
 
-_Planned: `@realdigit/test-reporting`, `@realdigit/deploy` (TBD — extract from existing repos)._
+_Planned: `@realdigit/deploy` (TBD — extract from existing repos)._
 
 ## Develop
 
 ```bash
 deno task check        # fmt check + lint + typecheck (all members)
+deno task test         # package tests
 deno task publish:dry  # validate JSR publishing locally
 ```
 
@@ -26,6 +28,7 @@ tokens). Bump a package's `version` in its `deno.json`, then:
 
 ```bash
 git tag db-v0.1.0 && git push --tags
+git tag test-reporting-v0.1.0 && git push --tags
 ```
 
 (One-time: create the `@realdigit` scope on [jsr.io](https://jsr.io) and link

@@ -251,13 +251,22 @@ function pageIndex(
       esc(sc.audit)
     } unbaselined</div></div>`
   ).join("");
+  const latestByCat = new Map<string, SuiteRun>();
+  for (const run of runs) {
+    if (!latestByCat.has(run.category)) latestByCat.set(run.category, run);
+  }
+  const suiteCards = [...latestByCat.entries()].map(([cat, run]) =>
+    `<div class="stat"><div class="n">${run.passed}/${
+      run.passed + run.failed + run.skipped
+    }</div><div class="l">${esc(cat)} passed</div></div>`
+  ).join("");
   const body = `
     <div class="hero">
       <h1>Overview</h1>
       <p class="muted">Agents: read <code>data/status.json</code>. Humans: these pages.</p>
     </div>
     ${banner}
-    <div class="quick-stats">${auditCards}</div>
+    <div class="quick-stats">${auditCards}${suiteCards}</div>
   `;
   return layout(title, "Overview", body, navFor(runs));
 }
@@ -315,14 +324,21 @@ function renderSidecar(sc: AuditSidecar): string {
 function pageCategory(title: string, cat: string, runs: SuiteRun[]): string {
   const mine = runs.filter((r) => r.category === cat);
   const latest = mine[0];
-  const failRows = (latest?.results ?? [])
-    .filter((row) => row.status === "failed")
-    .map((row) =>
-      `<tr><td><code>${esc(row.name)}</code></td><td>${
-        esc(row.message ?? "")
-      }</td></tr>`
-    ).join("");
+  const rows = (latest?.results ?? []).map((row) => {
+    const cls = row.status === "failed"
+      ? "status-bad"
+      : row.status === "skipped"
+      ? "muted"
+      : "status-good";
+    const msg = row.message ? esc(row.message) : "";
+    return `<tr><td class="${cls}">${esc(row.status)}</td><td><code>${
+      esc(row.name)
+    }</code></td><td>${msg}</td></tr>`;
+  }).join("");
   const label = cat.charAt(0).toUpperCase() + cat.slice(1);
+  const table = rows
+    ? `<section><h2>Tests</h2><table class="wide"><thead><tr><th>status</th><th>test</th><th>message</th></tr></thead><tbody>${rows}</tbody></table></section>`
+    : `<p class="empty">No tests in the latest run.</p>`;
   const body = `
     <div class="hero">
       <h1>${esc(label)}</h1>
@@ -332,11 +348,7 @@ function pageCategory(title: string, cat: string, runs: SuiteRun[]): string {
       : "No runs yet."
   }</p>
     </div>
-    ${
-    failRows
-      ? `<section><h2>Failures</h2><table class="wide"><thead><tr><th>test</th><th>message</th></tr></thead><tbody>${failRows}</tbody></table></section>`
-      : ""
-  }
+    ${table}
   `;
   return layout(title, label, body, navFor(runs));
 }

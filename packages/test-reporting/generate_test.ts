@@ -69,6 +69,8 @@ Deno.test("generate: unbaselined findings and failed suites block ready", async 
   assertEquals(arch.includes("unbaselined"), true);
   const unitHtml = await Deno.readTextFile(join(reportDir, "unit.html"));
   assertEquals(unitHtml.includes("nope"), true);
+  assertEquals(unitHtml.includes("ok"), true);
+  assertEquals(unitHtml.includes("status-good"), true);
   const md = await Deno.readTextFile(join(reportDir, "data/architecture.md"));
   assertEquals(md.includes("todo-in-prod"), true);
 });
